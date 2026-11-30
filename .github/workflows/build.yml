@@ -16,6 +16,13 @@ jobs:
       - run: |
           python3 -c '
           import glob, re
+          for path in glob.glob("res/**/*.xml", recursive=True):
+              with open(path, "r") as f:
+                  xml = f.read()
+              xml = re.sub(r"@\*?android:drawable/textfield_\w+", "@android:drawable/edit_text", xml)
+              xml = xml.replace("@*android:", "@android:")
+              with open(path, "w") as f:
+                  f.write(xml)
           for path in glob.glob("src/**/*.java", recursive=True):
               with open(path, "r") as f:
                   code = f.read()
