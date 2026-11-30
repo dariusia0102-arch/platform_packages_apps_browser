@@ -16,13 +16,29 @@ jobs:
       - run: |
           python3 -c '
           import glob, re
+
+          res_map = {
+              "btn_search_dialog_voice_pressed": "btn_default",
+              "btn_search_dialog_voice_default": "btn_default",
+              "list_selector_background_transition": "list_selector_background",
+              "title_bar_shadow": "divider_horizontal_dark",
+              "ic_menu_forward": "ic_media_ff",
+              "ic_menu_back": "ic_media_rew",
+              "ic_menu_stop": "ic_menu_close_clear_cancel",
+              "ic_menu_refresh": "ic_popup_sync",
+              "ic_menu_clear_playlist": "ic_menu_delete",
+          }
+
           for path in glob.glob("res/**/*.xml", recursive=True):
               with open(path, "r") as f:
                   xml = f.read()
               xml = re.sub(r"@\*?android:drawable/textfield_\w+", "@android:drawable/edit_text", xml)
               xml = xml.replace("@*android:", "@android:")
+              for old, new in res_map.items():
+                  xml = xml.replace(f"@android:drawable/{old}", f"@android:drawable/{new}")
               with open(path, "w") as f:
                   f.write(xml)
+
           for path in glob.glob("src/**/*.java", recursive=True):
               with open(path, "r") as f:
                   code = f.read()
