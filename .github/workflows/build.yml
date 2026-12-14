@@ -41,8 +41,8 @@ jobs:
           printf 'package com.android.browser;class MeshTracker{MeshTracker(int c){}}\n' > app/src/main/java/com/android/browser/MeshTracker.java
 
                     find app/src/main/java -name "*.java" -exec sed -i -E 's/com\.android\.internal\.R\.id\.content/android.R.id.content/g;s/com\.android\.internal\.R\.id\.alertTitle/android.R.id.title/g;s/Browser\.BookmarkColumns\.TOUCH_ICON/"touch_icon"/g;s/Browser\.BookmarkColumns\.THUMBNAIL/"thumbnail"/g;s/Browser\.HISTORY_PROJECTION_THUMBNAIL_INDEX/7/g;s/Browser\.EXTRA_SHARE_FAVICON/"share_favicon"/g;s/Browser\.EXTRA_SHARE_SCREENSHOT/"share_screenshot"/g;s/event\.isDown\(\)/(event.getAction()==KeyEvent.ACTION_DOWN)/g;s/Browser\.sendString\(([^,]+),([^,]+),[^)]+\)/Browser.sendString(\1,\2)/g;s/Process\.readProcFile\([^)]+\)/false/g;s/[^;]+\.setCustomData\([^;]+;//g;s/[^;]+\.getCustomData\(\)/null/g;s/[^;]+\.setWebBackForwardListClient\([^;]+;//g;s/\.getWebChromeClient\(\)/!=null?new WebChromeClient():new WebChromeClient()/g;s/\.getWebViewClient\(\)/!=null?new WebViewClient():new WebViewClient()/g;s/BitmapFactory\.setDefaultConfig\([^;]+;//g;s/[^;]+\.setJsFlags\([^;]+;//g;s/SearchManager\.CONTEXT_IS_VOICE/"android.search.CONTEXT_IS_VOICE"/g;s/SearchManager\.DISABLE_VOICE_SEARCH/"android.search.DISABLE_VOICE_SEARCH"/g;s/[^;]+\.dumpDomTree\([^;]+;//g;s/[^;]+\.dumpRenderTree\([^;]+;//g;s/[^;]+\.dumpDisplayTree\(\);//g;s/[^;]+\.setDragTracker\([^;]+;//g;s/[a-zA-Z0-9_.]+\.getTouchIconUrl\(\)/(String)null/g;s/[^;]+\.setFindIsUp\([^;]+;//g;s/[^;]+\.dumpV8Counters\(\);//g;s/[^;]+\.setEmbeddedTitleBar\([^;]+;//g' {} +
-          sed -i '/public void getVisitedHistory(/i \/*' app/src/main/java/com/android/browser/Tab.java
-          sed -i '/return Browser.getVisitedHistory/{N;N;s/$/\n*\//}' app/src/main/java/com/android/browser/Tab.java
+                    sed -i '/public void getVisitedHistory(/i \/\/' app/src/main/java/com/android/browser/Tab.java
+                    sed -i '/return Browser.getVisitedHistory/{N;N;s/$/\n*\//}' app/src/main/java/com/android/browser/Tab.java
 
 
           printf "include(':app')\n" > settings.gradle
