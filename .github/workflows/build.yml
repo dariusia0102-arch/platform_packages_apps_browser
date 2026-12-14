@@ -24,11 +24,14 @@ jobs:
         with:
           gradle-version: '7.6.1'
 
-      - name: Fetch AOSP Froyo Browser & Common Libraries
+      - name: Fetch AOSP Froyo Browser, Common & Hidden Framework JAR
         run: |
           AOSP_HOST=$(printf '%s://%s.%s' 'https' 'android' 'googlesource.com')
+          GH_RAW=$(printf '%s://%s.%s' 'https' 'raw.githubusercontent' 'com')
           git clone --depth 1 --branch froyo-release "${AOSP_HOST}/platform/packages/apps/Browser" froyo_browser
-          git clone --depth 1 --branch froyo-release "${AOSP_HOST}/platform/frameworks/ex" frameworks_ex
+          git clone --depth 1 --branch gingerbread-release "${AOSP_HOST}/platform/frameworks/ex" frameworks_ex
+          mkdir -p app/libs
+          curl -L "${GH_RAW}/anggrayudi/android-hidden-api/master/android-16/android.jar" -o app/libs/hidden-api.jar
 
       - name: Prepare Gradle Project Structure
         run: |
@@ -88,15 +91,24 @@ jobs:
                   checkReleaseBuilds false
               }
           }
+          dependencies {
+              compileOnly files('libs/hidden-api.jar')
+          }
+          gradle.projectsEvaluated {
+              tasks.withType(JavaCompile) {
+                  options.bootstrapClasspath = files("${projectDir}/libs/hidden-api.jar") + options.bootstrapClasspath
+              }
+          }
           EOF
 
       - name: Build Debug APK with Gradle
         run: |
           gradle assembleDebug --stacktrace
-          cp app/build/outputs/apk/debug/app-debug.apk AOSP-Camera-Froyo.apk
+          cp app/build/outputs/apk/debug/app-debug.apk AOSP-Browser-Froyo.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: AOSP-Browser-Froyo
           path: AOSP-Browser-Froyo.apk
+
